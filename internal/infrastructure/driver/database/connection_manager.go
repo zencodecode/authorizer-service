@@ -7,6 +7,7 @@ import (
 
 	"github.com/zencodecode/authorizer-service/internal/config"
 	"github.com/zencodecode/authorizer-service/internal/domain/service"
+	"github.com/zencodecode/authorizer-service/internal/infrastructure/driver/database/mongodb"
 	"github.com/zencodecode/authorizer-service/internal/infrastructure/driver/database/postgres"
 	"github.com/zencodecode/authorizer-service/internal/infrastructure/driver/database/redis"
 )
@@ -15,6 +16,7 @@ const healthCheckTimeout = 5 * time.Second
 
 type ConnectionManager struct {
 	Postgres *postgres.Connection
+	MongoDB  *mongodb.Connection
 	Redis    *redis.Connection
 	Cfg      config.DatabaseConfig
 	Logger   service.Logger
@@ -23,6 +25,11 @@ type ConnectionManager struct {
 func NewConnectionManager(ctx context.Context, cfg config.DatabaseConfig, logger service.Logger) (*ConnectionManager, error) {
 	pg := postgres.NewConnection(&cfg.Postgres, logger)
 	if err := pg.Connect(ctx); err != nil {
+		return nil, fmt.Errorf("connect postgres: %w", err)
+	}
+
+	mg := mongodb.NewConnection(&cfg.MongoDB, logger)
+	if err := mg.Connect(ctx); err != nil {
 		return nil, fmt.Errorf("connect postgres: %w", err)
 	}
 

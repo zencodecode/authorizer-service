@@ -11,6 +11,7 @@ type (
 
 	DatabaseConfig struct {
 		Postgres Postgres
+		MongoDB  MongoDB
 		Redis    Redis
 	}
 
@@ -27,6 +28,11 @@ type (
 
 func Load() (Config, error) {
 	pgCfg, err := LoadPostgresConfig()
+	if err != nil {
+		return Config{}, err
+	}
+
+	mgCfg, err := LoadMongoDBConfig()
 	if err != nil {
 		return Config{}, err
 	}
@@ -67,7 +73,11 @@ func Load() (Config, error) {
 	}
 
 	return Config{
-		Database: DatabaseConfig{Postgres: pgCfg, Redis: rdCfg},
+		Database: DatabaseConfig{
+			Postgres: pgCfg,
+			MongoDB:  mgCfg,
+			Redis:    rdCfg,
+		},
 		Auth: AuthConfig{
 			JWT:  jwtCfg,
 			OIDC: oidcCfg,
